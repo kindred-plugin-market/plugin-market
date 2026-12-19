@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/kindred-plugin-market/plugin-market/compare/app-manager-v1.2.2...app-manager-v1.3.0) (2026-12-19)
+
+
+### Features
+
+* **app-manager:** support inventory-based updates and manual launch ([#77](https://github.com/kindred-plugin-market/plugin-market/issues/77)) ([a0d7e3d](https://github.com/kindred-plugin-market/plugin-market/commit/a0d7e3d7a2d83dcfe8953584c623fb0c6a67528d))
+
 ## [1.2.2](https://github.com/kindred-plugin-market/plugin-market/compare/app-manager-v1.2.1...app-manager-v1.2.2) (2026-10-29)
 
 
