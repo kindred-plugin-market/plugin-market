@@ -204,6 +204,7 @@ export function useAppManagerController(active: boolean) {
     try {
       const scanResult = await appInventoryUseCases.refresh()
       useAppManagerStore.setState({
+        updatesScanned: false,
         apps: scanResult.apps,
         result: scanResult,
         scanned: true,
@@ -233,6 +234,7 @@ export function useAppManagerController(active: boolean) {
     const currentRevision = useAppManagerStore.getState().result?.revision
     if (currentRevision === inventorySnapshot.revision) return
     useAppManagerStore.setState({
+      updatesScanned: false,
       apps: inventorySnapshot.apps,
       result: inventorySnapshot,
       scanned: true,
@@ -512,7 +514,7 @@ export function useAppManagerController(active: boolean) {
   useEffect(() => {
     // 进入软件更新视图（切换标签 / 深链 / 激活功能）时自动获取更新，
     // 无需手动点击。5 分钟内已检查过则复用缓存，避免无谓重复请求。
-    if (!active || activeTab !== "softwareUpdate") return
+    if (!active || !scanned || loading || activeTab !== "softwareUpdate") return
     const state = useAppManagerStore.getState()
     const cacheValid =
       state.updatesScanned &&
@@ -521,7 +523,7 @@ export function useAppManagerController(active: boolean) {
     if (!state.updatesLoading && !cacheValid) {
       void checkAllUpdates(false)
     }
-  }, [active, activeTab, checkAllUpdates])
+  }, [active, activeTab, checkAllUpdates, scanned, loading])
 
   useEffect(() => {
     // Keep detail ESC behavior in one stack so only the topmost panel closes
@@ -590,7 +592,7 @@ export function useAppManagerController(active: boolean) {
         categoryFilter: marketplaceCategoryFilter,
         seriesFilter: marketplaceSeriesFilter,
         getLocalizedDescription: (app) =>
-          t(`appManager.recommendedApps.${app.id}`, { defaultValue: app.description }),
+          app.description,
       }),
     [
       installListApps,

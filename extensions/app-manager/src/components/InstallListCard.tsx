@@ -51,7 +51,7 @@ export function InstallListCard({
                 {app.nameKey ? t(app.nameKey, { defaultValue: app.name }) : app.name}
               </h4>
               <p className="text-muted-foreground mt-0.5 truncate text-xs">
-                {t(`appManager.recommendedApps.${app.id}`, { defaultValue: app.description })}
+                {app.description}
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-1">
                 <InstallSourceBadges

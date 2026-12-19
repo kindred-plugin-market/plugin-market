@@ -162,7 +162,7 @@ export function InstallDetail({ app, onInstall, onOpenWebsite }: InstallDetailPr
         {app.description && (
           <MetadataRow
             label={t("appManager.column.description")}
-            value={t(`appManager.recommendedApps.${app.id}`, { defaultValue: app.description })}
+            value={app.description}
           />
         )}
       </DetailSection>

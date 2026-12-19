@@ -2,7 +2,7 @@
  * Feature Model / 功能模型: keep pure model logic; 只放纯模型逻辑.
  */
 import type { TFunction } from "i18next"
-import type { UpdateSource } from "@/lib/tauri/types/app-manager"
+import type { UpdateInfo, UpdateSource } from "@/lib/tauri/types/app-manager"
 
 export const UPDATE_SOURCE_ORDER: UpdateSource[] = [
   "homebrew",
@@ -60,8 +60,22 @@ export function getUpdateGroupActionKey(source: UpdateSource): string {
   return SOURCE_GROUP_ACTION_KEY[source]
 }
 
+export function needsManualUpdate(
+  update: Pick<UpdateInfo, "source" | "downloadUrl" | "sourceMeta">,
+): boolean {
+  if (!["electron", "squirrel", "sparkle"].includes(update.source)) return false
+  const meta = update.sourceMeta as Record<string, unknown> | null
+  return (
+    !update.downloadUrl?.startsWith("https://") ||
+    ![meta?.sha512, meta?.ed25519Signature].some(
+      (value) => typeof value === "string" && value.trim().length > 0,
+    )
+  )
+}
+
 export function getUpdateActionKey(source: UpdateSource): string {
   switch (source) {
+    case "winget":
     case "homebrew":
       return "appManager.softwareUpdate.action.update"
     case "macAppStore":

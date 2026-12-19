@@ -212,6 +212,7 @@ function AppManager({ active, feature }: { active: boolean; feature?: { desktopO
                       onGroupAction={(source, sourceUpdates) =>
                         void handleUpdateSourceAction(source, sourceUpdates)
                       }
+                      onLaunch={handleLaunch}
                       onOpenExternal={(url) => void openExternal(url)}
                     />
                   </Suspense>

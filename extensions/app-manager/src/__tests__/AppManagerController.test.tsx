@@ -278,7 +278,7 @@ describe("useAppManagerController refresh routing", () => {
       inventoryRevision: 1,
       appId: "app-v1-firefox",
       appName: "Firefox",
-      source: "homebrew",
+      source: "electron",
       currentVersion: "151.0",
       latestVersion: "152.0.5",
       downloadUrl: null,
@@ -291,10 +291,13 @@ describe("useAppManagerController refresh routing", () => {
       ignored: false,
     }
 
+    const launch = vi.fn()
+    const install = vi.fn()
+    const app = { appId: update.appId, allowedActions: { launch: true } } as AppInfo
     const { container } = render(
       <TooltipProvider>
         <SoftwareUpdateView
-          apps={[]}
+          apps={[app]}
           updates={[update]}
           searchQuery=""
           loading={false}
@@ -314,13 +317,17 @@ describe("useAppManagerController refresh routing", () => {
           onChangeSourceFilter={() => {}}
           onRowClick={() => {}}
           onCloseDetail={() => {}}
-          onRowAction={() => {}}
+          onRowAction={install}
           onGroupAction={() => {}}
+          onLaunch={launch}
           onOpenExternal={() => {}}
         />
       </TooltipProvider>,
     )
 
+    fireEvent.click(screen.getByText("appManager.actionLaunch"))
+    expect(launch).toHaveBeenCalledWith(app)
+    expect(install).not.toHaveBeenCalled()
     const root = container.firstElementChild
     expect(root?.classList.contains("flex")).toBe(true)
     expect(root?.classList.contains("grid")).toBe(false)

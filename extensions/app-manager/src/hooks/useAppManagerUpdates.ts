@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useAppManagerStore } from "@extension/store"
 import { appManagerUseCases } from "@extension/services/app-manager.use-cases"
+import { needsManualUpdate } from "@extension/model/update-source-info"
 import { useInstallEvents } from "@extension/hooks/useInstallEvents"
 import { installAppUpdate } from "@/lib/tauri/commands/app-manager"
 import { getErrorMessage } from "@/lib/tauri/errors"
@@ -107,6 +108,12 @@ export function useAppManagerUpdates(
       setUpdatesError(null)
       setUpdatesWarning(null)
       try {
+        if (forceRefresh) {
+          await onScanApps()
+          const state = useAppManagerStore.getState()
+          if (state.loading || (state.error && !state.result))
+            throw new Error("INVENTORY_UNAVAILABLE")
+        }
         const response = await appManagerUseCases.checkAllAppUpdates(forceRefresh)
         const report = response.report ?? {
           updates: response.updates,
@@ -122,7 +129,10 @@ export function useAppManagerUpdates(
         setUpdates(report.updates)
         if (!report.complete && !error) {
           const failedProviders = report.providers
-            .filter((provider) => provider.state !== "ok")
+            .filter(
+              (provider) =>
+                provider.state !== "ok" && provider.errorCode !== "UPDATE_PROVIDER_NOT_APPLICABLE",
+            )
             .map((provider) => provider.provider)
             .join(", ")
           setUpdatesWarning(
@@ -147,6 +157,7 @@ export function useAppManagerUpdates(
       }
     },
     [
+      onScanApps,
       setUpdates,
       setUpdatesError,
       setUpdatesWarning,
@@ -162,21 +173,14 @@ export function useAppManagerUpdates(
       if (isOperationRunning(ops, update.appId)) return
 
       if (update.source === "macAppStore") {
-        if (!update.adamId) {
-          setUpdateOperationStatus(
-            update.appId,
-            "error",
-            t("appManager.errors.missingMacAppStoreId"),
-          )
-          return
-        }
         setUpdateOperationStatus(
           update.appId,
           "running",
           t("appManager.softwareUpdate.status.openingAppStore"),
         )
         try {
-          await appManagerUseCases.openInMacAppStore(update.adamId)
+          if (update.adamId) await appManagerUseCases.openInMacAppStore(update.adamId)
+          else await appManagerUseCases.openMacAppStoreUpdates()
           setUpdateOperationStatus(update.appId, "success")
         } catch (err) {
           setUpdateOperationStatus(
@@ -205,8 +209,7 @@ export function useAppManagerUpdates(
             outcome.result.message,
           )
           if (outcome.shouldRescan) {
-            void checkAllUpdates(true)
-            void onScanApps()
+            await checkAllUpdates(true)
           }
         }
         return
@@ -229,8 +232,7 @@ export function useAppManagerUpdates(
             outcome.result.message,
           )
           if (outcome.shouldRescan) {
-            void checkAllUpdates(true)
-            void onScanApps()
+            await checkAllUpdates(true)
           }
         }
         return
@@ -238,9 +240,10 @@ export function useAppManagerUpdates(
 
       if (isInstallerUpdateSource(update.source)) {
         const activeInstallerAppId = activeInstallerAppIdRef.current
-        if (activeInstallerAppId && activeInstallerAppId !== update.appId) return
+        if (activeInstallerAppId) return
         clearInstallProgress(update.appId)
         clearInstallFinished(update.appId)
+        activeInstallerAppIdRef.current = update.appId
         setInProgressUpdate(update)
         setUpdateOperationStatus(
           update.appId,
@@ -278,7 +281,6 @@ export function useAppManagerUpdates(
     },
     [
       checkAllUpdates,
-      onScanApps,
       setUpdateOperationStatus,
       clearInstallProgress,
       clearInstallFinished,
@@ -291,7 +293,7 @@ export function useAppManagerUpdates(
     async (source: UpdateSource, sourceUpdates: UpdateInfo[]) => {
       const { updateOperations: ops } = useAppManagerStore.getState()
       const availableUpdates = sourceUpdates.filter(
-        (update) => !isOperationRunning(ops, update.appId),
+        (update) => !needsManualUpdate(update) && !isOperationRunning(ops, update.appId),
       )
       if (availableUpdates.length === 0) return
 
@@ -345,9 +347,8 @@ export function useAppManagerUpdates(
         finished.success ? "success" : "error",
         finished.message,
       )
-      if (finished.success) {
+      if (finished.success && !nextQueuedUpdate) {
         void checkAllUpdates(true)
-        void onScanApps()
       }
     } else {
       pendingInstallerUpdatesRef.current = []
@@ -360,6 +361,7 @@ export function useAppManagerUpdates(
 
     clearInstallProgress(update.appId)
     clearInstallFinished(update.appId)
+    activeInstallerAppIdRef.current = null
     setInProgressUpdate(null)
 
     if (nextQueuedUpdate) {
@@ -370,7 +372,6 @@ export function useAppManagerUpdates(
   }, [
     inProgressUpdate,
     checkAllUpdates,
-    onScanApps,
     clearInstallFinished,
     clearInstallProgress,
     handleUpdateAction,

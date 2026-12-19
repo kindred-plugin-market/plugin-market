@@ -11,6 +11,7 @@ import type { AppInfo, UpdateInfo, UpdateSource } from "@/lib/tauri/types/app-ma
 import type { OperationStatus } from "@extension/model/operations"
 import { UpdateRow } from "@extension/components/UpdateRow"
 import {
+  needsManualUpdate,
   getUpdateGroupActionKey,
   getUpdateSourceIcon,
   getUpdateSourceLabel,
@@ -75,7 +76,7 @@ export function UpdateGroupSection({
           variant="ghost"
           size="sm"
           className="ml-2 shrink-0"
-          disabled={groupBusy || updates.length === 0}
+          disabled={groupBusy || updates.every(needsManualUpdate)}
           onClick={(event) => {
             event.stopPropagation()
             onSourceAction(source, updates)
