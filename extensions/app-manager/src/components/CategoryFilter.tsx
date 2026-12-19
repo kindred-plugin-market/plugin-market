@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { AppInfo, InstallListAppInfo } from "@/lib/tauri/types"
-import { APP_CATEGORIES, classifyApp, type AppCategoryKey } from "../app-categories"
-import { APP_SERIES, classifySeries, type AppSeriesKey } from "../app-series"
+import { classifyApp, type AppCategoryKey } from "../app-categories"
+import { classifySeries, type AppSeriesKey } from "../app-series"
 
 type FilterMode = "category" | "series"
 
@@ -41,41 +41,16 @@ export function CategoryFilter({
   const { t } = useTranslation()
   const [mode, setMode] = useState<FilterMode>("category")
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<AppCategoryKey, number> = {
-      ai: 0,
-      browser: 0,
-      communication: 0,
-      ide: 0,
-      launcher: 0,
-      utility: 0,
-      development: 0,
-      system: 0,
-      other: 0,
-    }
+  const items = useMemo(() => {
+    const counts = new Map<string, number>()
     for (const app of apps) {
-      counts[getAppCategory(app)]++
+      const key = mode === "category" ? getAppCategory(app) : getAppSeries(app)
+      counts.set(key, (counts.get(key) ?? 0) + 1)
     }
-    return counts
-  }, [apps])
-
-  const seriesCounts = useMemo(() => {
-    const counts: Record<AppSeriesKey, number> = {
-      google: 0,
-      microsoft: 0,
-      apple: 0,
-      tencent: 0,
-      bytedance: 0,
-      alibaba: 0,
-      baidu: 0,
-      openai: 0,
-      other: 0,
-    }
-    for (const app of apps) {
-      counts[getAppSeries(app)]++
-    }
-    return counts
-  }, [apps])
+    return Array.from(counts, ([key, count]) => ({ key, count })).sort(
+      (a, b) => b.count - a.count || a.key.localeCompare(b.key),
+    )
+  }, [apps, mode])
 
   const switchTo = (newMode: FilterMode) => {
     if (newMode === mode) return
@@ -88,7 +63,6 @@ export function CategoryFilter({
   }
 
   const isCategory = mode === "category"
-  const items = isCategory ? APP_CATEGORIES : APP_SERIES
   const selected = isCategory ? categorySelected : seriesSelected
   const handleSelect = (key: string) => {
     if (isCategory) {
@@ -124,11 +98,10 @@ export function CategoryFilter({
           className="cursor-pointer justify-start text-xs select-none"
           onClick={() => handleSelect(item.key)}
         >
-          {t(item.labelKey)} (
-          {isCategory
-            ? categoryCounts[item.key as AppCategoryKey]
-            : seriesCounts[item.key as AppSeriesKey]}
-          )
+          {item.key === "system" || item.key === "other"
+            ? t("appManager.category." + item.key)
+            : item.key}{" "}
+          ({item.count})
         </Badge>
       ))}
     </div>

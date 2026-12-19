@@ -11,6 +11,7 @@ import { AppIcon } from "@extension/components/AppIcon"
 import type { OperationStatus } from "@extension/model/operations"
 import {
   formatBytes,
+  needsManualUpdate,
   getUpdateActionKey,
   getUpdateSourceLabel,
 } from "@extension/model/update-source-info"
@@ -19,6 +20,7 @@ interface UpdateDetailProps {
   update: UpdateInfo
   app: AppInfo | undefined
   operationStatus: OperationStatus | undefined
+  onLaunch: (app: AppInfo) => void
   onAction: () => void
   onOpenReleaseNotes: (url: string) => void
 }
@@ -27,13 +29,16 @@ export function UpdateDetail({
   update,
   app,
   operationStatus,
+  onLaunch,
   onAction,
   onOpenReleaseNotes,
 }: UpdateDetailProps) {
   const { t } = useTranslation()
   const sizeLabel = formatBytes(update.size)
   const sourceLabel = getUpdateSourceLabel(t, update.source)
-  const actionLabel = t(getUpdateActionKey(update.source))
+  const actionLabel = t(
+    needsManualUpdate(update) ? "appManager.actionLaunch" : getUpdateActionKey(update.source),
+  )
   const running = operationStatus === "running"
 
   return (
@@ -53,7 +58,7 @@ export function UpdateDetail({
         <span className="font-mono text-lg">{update.currentVersion || "—"}</span>
         <ArrowRight size={20} className="text-green-500" />
         <span className="font-mono text-lg font-bold text-green-600 dark:text-green-400">
-          {update.latestVersion}
+          {update.latestVersion || "—"}
         </span>
       </div>
 
@@ -62,11 +67,16 @@ export function UpdateDetail({
         size="default"
         className="w-full"
         onClick={onAction}
-        disabled={running}
+        disabled={running || (needsManualUpdate(update) && !app?.allowedActions.launch)}
       >
         {running ? t("appManager.softwareUpdate.action.queued") : actionLabel}
       </Button>
 
+      {!needsManualUpdate(update) && app?.allowedActions.launch && (
+        <Button variant="outline" disabled={running} onClick={() => onLaunch(app)}>
+          {t("appManager.manualUpdate")}
+        </Button>
+      )}
       <DetailSection label={t("appManager.softwareUpdate.detail.versionCompare")}>
         <div className="flex flex-col">
           <MetadataRow
@@ -90,7 +100,7 @@ export function UpdateDetail({
             {t("appManager.softwareUpdate.detail.noNotes")}
           </p>
         )}
-        {update.releaseNotesUrl && (
+        {update.releaseNotesUrl && /^https:\/\//i.test(update.releaseNotesUrl) && (
           <Button
             variant="link"
             size="sm"

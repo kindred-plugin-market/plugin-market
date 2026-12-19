@@ -11,6 +11,7 @@ import { AppIcon } from "@extension/components/AppIcon"
 import type { OperationStatus } from "@extension/model/operations"
 import {
   formatBytes,
+  needsManualUpdate,
   getUpdateActionKey,
   getUpdateSourceLabel,
 } from "@extension/model/update-source-info"
@@ -38,7 +39,9 @@ export function UpdateRow({
 }: UpdateRowProps) {
   const { t } = useTranslation()
   const running = operationStatus === "running"
-  const actionLabel = t(getUpdateActionKey(update.source))
+  const actionLabel = t(
+    needsManualUpdate(update) ? "appManager.actionLaunch" : getUpdateActionKey(update.source),
+  )
   const sizeLabel = formatBytes(update.size)
 
   return (
@@ -86,7 +89,7 @@ export function UpdateRow({
           event.stopPropagation()
           onAction()
         }}
-        disabled={running}
+        disabled={running || (needsManualUpdate(update) && !app?.allowedActions.launch)}
         className="shrink-0"
       >
         {running ? (

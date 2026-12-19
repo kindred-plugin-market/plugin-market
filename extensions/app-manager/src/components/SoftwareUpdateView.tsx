@@ -16,11 +16,9 @@ import type { AppOperationState } from "@extension/model/operations"
 import { SoftwareUpdateLoadingSkeleton } from "@extension/components/SoftwareUpdateLoadingSkeleton"
 import { UpdaterActionBar } from "@extension/components/UpdaterActionBar"
 import { UpdateGroupSection } from "@extension/components/UpdateGroupSection"
+import { needsManualUpdate } from "@extension/model/update-source-info"
 import { UpdateDetail } from "@extension/components/UpdateDetail"
-import {
-  UPDATE_SOURCE_ORDER,
-  getUpdateSourceLabel,
-} from "@extension/model/update-source-info"
+import { UPDATE_SOURCE_ORDER, getUpdateSourceLabel } from "@extension/model/update-source-info"
 
 /**
  * 软件更新部分来源不可用时，用「必须手动关闭」的通知提示，避免占据列表高度。
@@ -53,6 +51,7 @@ interface SoftwareUpdateViewProps {
   onCloseDetail: () => void
   onRowAction: (update: UpdateInfo) => void
   onGroupAction: (source: UpdateSource, updates: UpdateInfo[]) => void
+  onLaunch: (app: AppInfo) => void
   onOpenExternal: (url: string) => void
 }
 
@@ -90,6 +89,7 @@ export function SoftwareUpdateView({
   onCloseDetail,
   onRowAction,
   onGroupAction,
+  onLaunch,
   onOpenExternal,
 }: SoftwareUpdateViewProps) {
   const { t } = useTranslation()
@@ -111,6 +111,11 @@ export function SoftwareUpdateView({
     }
   }, [warning])
 
+  const performAction = (update: UpdateInfo) => {
+    if (!needsManualUpdate(update)) return onRowAction(update)
+    const app = apps.find((item) => item.appId === update.appId)
+    if (app?.allowedActions.launch) onLaunch(app)
+  }
   const appLookup = useMemo(() => {
     const map = new Map<string, AppInfo>()
     for (const app of apps) {
@@ -269,7 +274,7 @@ export function SoftwareUpdateView({
                       onToggleExpanded={() => onToggleGroup(source)}
                       onToggleSelect={onToggleSelect}
                       onRowClick={onRowClick}
-                      onRowAction={onRowAction}
+                      onRowAction={performAction}
                       onSourceAction={onGroupAction}
                     />
                   ))}
@@ -299,7 +304,8 @@ export function SoftwareUpdateView({
                 update={update}
                 app={appLookup.get(update.appId)}
                 operationStatus={updateOperations[update.appId]?.status}
-                onAction={() => onRowAction(update)}
+                onAction={() => performAction(update)}
+                onLaunch={onLaunch}
                 onOpenReleaseNotes={onOpenExternal}
               />
             )}

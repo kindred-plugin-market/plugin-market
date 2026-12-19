@@ -2,7 +2,7 @@
  * Feature View / 功能视图: render from props/state; 只负责功能界面.
  */
 import { useTranslation } from "react-i18next"
-import { AppWindow, ArrowUpCircle, Download } from "lucide-react"
+import { AppWindow, ArrowUpCircle } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import type { AppManagerTabKey } from "@extension/model/store-types"
@@ -48,10 +48,6 @@ export function AppManagerTabs({ activeTab, onChange, updateCount }: AppManagerT
               {updateCount > 99 ? "99+" : updateCount}
             </span>
           )}
-        </TabsTrigger>
-        <TabsTrigger value="marketplace" className={getTriggerClass("marketplace")}>
-          <Download size={14} />
-          <span>{t("appManager.tabs.marketplace")}</span>
         </TabsTrigger>
       </TabsList>
     </Tabs>

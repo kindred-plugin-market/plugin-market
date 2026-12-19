@@ -95,8 +95,8 @@
       "filterBy": "Filter by type",
       "filterByCategory": "Filter by category",
       "filterBySeries": "Filter by series",
-      "filterTabCategory": "By Category",
-      "filterTabSeries": "By Series",
+      "filterTabCategory": "By source",
+      "filterTabSeries": "By identifier prefix",
       "category": {
         "ai": "AI",
         "browser": "Browsers",
@@ -107,17 +107,6 @@
         "development": "Dev Tools",
         "system": "System",
         "other": "Other"
-      },
-      "series": {
-        "google": "Google",
-        "microsoft": "Microsoft",
-        "apple": "Apple",
-        "tencent": "Tencent",
-        "bytedance": "ByteDance",
-        "alibaba": "Alibaba",
-        "baidu": "Baidu",
-        "openai": "OpenAI",
-        "other": "Other Vendors"
       },
       "platform": "Platform Capabilities",
       "noPmAvailable": "No package managers detected",
@@ -212,7 +201,7 @@
           "installingUpdate": "Installing update..."
         },
         "empty": {
-          "allUpToDate": "All apps are up to date",
+          "allUpToDate": "No updates found in checked sources. Launch other apps from Installed to check manually.",
           "lastChecked": "Last checked: {{time}}",
           "neverChecked": "Updates have not been checked yet",
           "startHint": "Click 'Re-check' to scan for available updates"
@@ -258,46 +247,6 @@
         }
       },
       "missingInstallSource": "Missing install source",
-      "recommendedApps": {
-        "local-toolbox": "Local check-in, video, photo triage, and knowledge-base tools, downloaded as a prebuilt app from private CI",
-        "abb-dev-toolbox": "Prebuilt SwiftUI app for local ABB development services and bookmarks",
-        "google-chrome": "Cross-platform web browser by Google",
-        "firefox": "Open-source browser focused on privacy",
-        "arc": "Innovative modern browser",
-        "wechat": "Instant messaging app by Tencent",
-        "qq": "Tencent instant messaging software",
-        "dingtalk": "Enterprise collaboration platform by Alibaba",
-        "lark": "All-in-one enterprise collaboration platform by ByteDance",
-        "slack": "Team communication and collaboration platform",
-        "telegram": "Cross-platform messaging focused on speed and security",
-        "discord": "Voice chat platform for gamers and communities",
-        "zoom": "Video conferencing software",
-        "vscode": "Lightweight yet powerful code editor by Microsoft",
-        "intellij-idea": "Java IDE by JetBrains",
-        "cursor": "AI-first code editor",
-        "windsurf": "AI-powered IDE",
-        "zed": "High-performance code editor written in Rust",
-        "sublime-text": "Blazing fast lightweight text editor",
-        "chatgpt": "Official desktop client by OpenAI",
-        "claude": "Desktop AI assistant by Anthropic",
-        "ollama": "Run LLMs locally with ease",
-        "docker": "Containerized application development platform",
-        "orbstack": "Lightweight Docker alternative for macOS",
-        "figma": "Collaborative UI/UX design tool",
-        "postman": "API development and testing tool",
-        "iterm2": "Powerful terminal emulator replacement for macOS",
-        "warp": "Modern terminal written in Rust",
-        "apifox": "All-in-one API design, debugging, and documentation platform",
-        "raycast": "Productivity launcher, a powerful Spotlight alternative",
-        "alfred": "Veteran productivity launcher for macOS",
-        "notion": "All-in-one notes, docs, and project management tool",
-        "obsidian": "Local-first knowledge management and note-taking app",
-        "wps": "Office suite by Kingsoft, compatible with Microsoft Office",
-        "baidunetdisk": "Baidu Netdisk desktop client",
-        "xmind": "Professional mind mapping tool",
-        "keka": "macOS compression and decompression tool",
-        "deepseek": "DeepSeek AI assistant"
-      },
       "errors": {
         "scanFailed": "Failed to scan installed applications.",
         "scanPartial": "Application scan is incomplete. Unavailable providers: {{providers}}.",
@@ -309,7 +258,8 @@
         "missingMacAppStoreId": "Missing App Store identifier for this update.",
         "noDownloadUrl": "No release or download URL is available for this update.",
         "genericBatchFailure": "The batch operation did not complete successfully."
-      }
+      },
+      "manualUpdate": "Launch to check manually"
     },
     "common": {
       "yes": "Yes",

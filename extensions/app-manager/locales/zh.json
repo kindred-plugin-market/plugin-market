@@ -95,8 +95,8 @@
       "filterBy": "按类型筛选",
       "filterByCategory": "按分类筛选",
       "filterBySeries": "按系列筛选",
-      "filterTabCategory": "按分类筛选",
-      "filterTabSeries": "按系列筛选",
+      "filterTabCategory": "按来源",
+      "filterTabSeries": "按标识前缀",
       "category": {
         "ai": "AI 软件",
         "browser": "浏览器",
@@ -107,17 +107,6 @@
         "development": "开发工具",
         "system": "系统软件",
         "other": "其他"
-      },
-      "series": {
-        "google": "谷歌系",
-        "microsoft": "微软系",
-        "apple": "苹果系",
-        "tencent": "腾讯系",
-        "bytedance": "字节系",
-        "alibaba": "阿里系",
-        "baidu": "百度系",
-        "openai": "OpenAI",
-        "other": "其他厂商"
       },
       "platform": "平台能力",
       "noPmAvailable": "未检测到包管理器",
@@ -212,7 +201,7 @@
           "installingUpdate": "正在安装更新..."
         },
         "empty": {
-          "allUpToDate": "所有应用都是最新的",
+          "allUpToDate": "已检查的来源未发现更新。其他软件请从已安装列表启动后检查。",
           "lastChecked": "上次检查：{{time}}",
           "neverChecked": "尚未检查更新",
           "startHint": "点击「重新检查」开始扫描可用更新"
@@ -258,46 +247,6 @@
         }
       },
       "missingInstallSource": "缺少安装来源",
-      "recommendedApps": {
-        "local-toolbox": "本机签到、视频下载、照片筛选和知识库工具（从私有 CI 下载预编译包）",
-        "abb-dev-toolbox": "用于 ABB 本机开发服务和书签管理的 SwiftUI 预编译应用",
-        "google-chrome": "Google 出品的跨平台网页浏览器",
-        "firefox": "Mozilla 开源网页浏览器,注重隐私保护",
-        "arc": "革新性的现代化浏览器",
-        "wechat": "腾讯出品的即时通讯软件",
-        "qq": "腾讯即时通讯软件",
-        "dingtalk": "阿里巴巴出品,企业级协同办公平台",
-        "lark": "字节跳动出品,一站式企业协作平台",
-        "slack": "团队沟通与协作平台",
-        "telegram": "跨平台即时通讯,注重速度和安全性",
-        "discord": "游戏玩家和社区的首选语音聊天平台",
-        "zoom": "视频会议软件",
-        "vscode": "微软出品,轻量级但功能强大的代码编辑器",
-        "intellij-idea": "JetBrains 出品的 Java IDE",
-        "cursor": "AI-first 代码编辑器",
-        "windsurf": "AI 驱动的 IDE",
-        "zed": "高性能 Rust 编写代码编辑器",
-        "sublime-text": "极速轻量级文本编辑器",
-        "chatgpt": "OpenAI 官方桌面客户端",
-        "claude": "Anthropic 出品,AI 助手桌面版",
-        "ollama": "本地运行 LLM 的利器",
-        "docker": "容器化应用开发平台",
-        "orbstack": "macOS 上轻量快速的 Docker 替代方案",
-        "figma": "协作式 UI/UX 设计工具",
-        "postman": "API 开发和测试工具",
-        "iterm2": "macOS 终端模拟器的替代品,功能更强大",
-        "warp": "Rust 编写的现代化终端",
-        "apifox": "API 设计、调试、文档一体化平台",
-        "raycast": "效率启动器，Spotlight 的强力替代",
-        "alfred": "macOS 老牌效率启动器",
-        "notion": "一站式笔记、文档、项目管理工具",
-        "obsidian": "本地优先的知识管理和笔记应用",
-        "wps": "金山办公套件，兼容 Microsoft Office",
-        "baidunetdisk": "百度网盘桌面客户端",
-        "xmind": "专业思维导图工具",
-        "keka": "macOS 压缩解压工具",
-        "deepseek": "DeepSeek AI 助手"
-      },
       "errors": {
         "scanFailed": "扫描已安装应用失败。",
         "scanPartial": "应用扫描未完整完成，不可用来源：{{providers}}。",
@@ -309,7 +258,8 @@
         "missingMacAppStoreId": "当前更新缺少 App Store 标识。",
         "noDownloadUrl": "当前更新没有可用的发布页或下载地址。",
         "genericBatchFailure": "批量操作未能成功完成。"
-      }
+      },
+      "manualUpdate": "启动应用，手动检查更新"
     },
     "common": {
       "yes": "有",

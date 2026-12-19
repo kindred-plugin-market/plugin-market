@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest"
 import { getRecommendedInstallList } from "@extension/recommended-apps"
 
+const catalog = [
+  {
+    id: "google-chrome",
+    name: "Google Chrome",
+    bundleIdPattern: "com.google.chrome",
+    installSource: { winget: "Google.Chrome" },
+    category: "other",
+    series: "other",
+    description: "",
+    iconKey: "",
+    recommended: false,
+  },
+]
 const uninstallable = {
   launch: true,
   reveal: true,
@@ -10,17 +23,21 @@ const uninstallable = {
 
 describe("recommended app correlation", () => {
   it("does not expose destructive identity from a display-name-only match", () => {
-    const chrome = getRecommendedInstallList([
-      {
-        appId: "app-v1-unrelated",
-        name: "Google Chrome",
-        bundleId: "unknown",
-        sourceId: "",
-        version: "1.0",
-        installPath: "C:\\Unrelated\\chrome.exe",
-        allowedActions: uninstallable,
-      },
-    ]).find((app) => app.id === "google-chrome")
+    const chrome = getRecommendedInstallList(
+      [
+        {
+          appId: "app-v1-unrelated",
+          name: "Google Chrome",
+          bundleId: "unknown",
+          sourceId: "",
+          version: "1.0",
+          installPath: "C:\\Unrelated\\chrome.exe",
+          allowedActions: uninstallable,
+        },
+      ],
+      undefined,
+      catalog,
+    ).find((app) => app.id === "google-chrome")
 
     expect(chrome?.installed).toBe(true)
     expect(chrome?.installedAppId).toBeUndefined()
@@ -28,20 +45,23 @@ describe("recommended app correlation", () => {
   })
 
   it("retains destructive identity for an exact package-source match", () => {
-    const chrome = getRecommendedInstallList([
-      {
-        appId: "app-v1-chrome",
-        name: "Chrome",
-        bundleId: "windows:registry:chrome",
-        sourceId: "Google.Chrome",
-        version: "1.0",
-        installPath: "C:\\Chrome\\chrome.exe",
-        allowedActions: uninstallable,
-      },
-    ]).find((app) => app.id === "google-chrome")
+    const chrome = getRecommendedInstallList(
+      [
+        {
+          appId: "app-v1-chrome",
+          name: "Chrome",
+          bundleId: "windows:registry:chrome",
+          sourceId: "Google.Chrome",
+          version: "1.0",
+          installPath: "C:\\Chrome\\chrome.exe",
+          allowedActions: uninstallable,
+        },
+      ],
+      undefined,
+      catalog,
+    ).find((app) => app.id === "google-chrome")
 
     expect(chrome?.installedAppId).toBe("app-v1-chrome")
     expect(chrome?.installedCanUninstall).toBe(true)
   })
-
 })
