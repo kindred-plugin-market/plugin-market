@@ -29,11 +29,11 @@ describe("douyin-content-assets host compatibility", () => {
     assert.equal(previousRelease?.yanked, true);
   });
 
-  it("pins the market quality gate to Bench 1.39.0 with native-app and ACL commands", async () => {
+  it("pins the market build to the host with the nested install request", async () => {
     const baseline = (
       await readFile(join(ROOT, ".github/host-baseline.txt"), "utf8")
     ).trim();
 
-    assert.equal(baseline, "26b5fd166840709316434bc6b020e249458e8325");
+    assert.equal(baseline, "95ffb392253cce2e7eb44998a9d55a5e89a7ad65");
   });
 });
